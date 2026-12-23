@@ -1,0 +1,30 @@
+venv/
+logs
+logs/
+logs/sistema.log
+.vscode/
+.github
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Configuração sensível — NUNCA versionar credenciais!
+.env
+.env.*
+!.env.example
+config/default.yaml
+settings.json
+
+# Dados e saídas
+dados/
+relatorios/*.html
+temp/
+data/
+history/
+scans/
+
+# Histórico da IA
+historico_ia/*.json

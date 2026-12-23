@@ -1,0 +1,21 @@
+# ReconForge - Dependências Principais
+pyyaml>=6.0
+python-dotenv>=1.0.0
+requests>=2.28.0
+urllib3>=1.26.0
+pysocks>=1.7.1  # Suporte a proxy SOCKS (Tor) via requests
+dnspython>=2.4.0
+tldextract>=3.4.0
+python-whois>=0.8.0
+ipwhois>=1.2.0
+rich>=13.0.0
+
+# Automação Web (Playwright para WebFlowMapper)
+playwright>=1.40.0
+
+# IA / Resumo executivo (Opcional - Gemini)
+google-genai>=1.0.0
+
+# Testes e Qualidade de Código (Desenvolvimento)
+pytest>=7.0.0
+pytest-cov>=4.0.0

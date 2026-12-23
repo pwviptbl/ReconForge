@@ -1,0 +1,198 @@
+logging:
+  backup_count: 5
+  file: null
+  file_format: text  # events_jsonl grava somente metadados no arquivo, sem mensagens
+  level: INFO
+  max_size_mb: 10
+loop:
+  auto_stop:
+    critical_vuln_limit: 10
+    no_progress_limit: 3
+  max_iterations: 30
+  min_interval: 2
+network:
+  delay: 0.05                    # Menor delay = mais rápido
+  max_threads: 300               # Mais threads = mais agressivo
+  timeout: 5                     # Timeout menor
+  tor:
+    enabled: false               # Se true, ativa modo Tor estrito: trafego compativel vai pelo proxy e plugins incompatíveis sao bloqueados
+    proxy_url: socks5h://127.0.0.1:9050  # Tor local padrão (porta SOCKS)
+output:
+  data_dir: data
+  max_results: 50
+  timestamp_format: '%Y%m%d_%H%M%S'
+report:
+  ai:
+    enabled: true
+    provider: together             # "together" (Together AI API) ou "gemini"
+    model: deepseek-ai/DeepSeek-V4.1-Flash  # Together: DeepSeek-V4.1-Flash, openai/gpt-oss-120b | Gemini: gemini-2.5-flash-lite
+    timeout_seconds: 60
+    max_output_tokens: 4000
+    temperature: 0.2
+plugins:
+  config:
+    DNSResolverPlugin:
+      dns_servers:
+      - 8.8.8.8
+      - 8.8.4.4
+      max_subdomains: 50
+      timeout: 30
+      use_custom_dns: false
+    ExploitSearcherPlugin:
+      use_tor: false               # Normalmente não precisa (APIs e buscas públicas); deixe Tor só se estiver bloqueando/rate-limit
+    SqliScannerPlugin:
+      use_sqlmap: false            # Se true, confirma cada hit da triagem via sqlmap (requer sqlmap instalado; mais lento/invasivo)
+      sqlmap_timeout: 180          # Timeout por confirmação sqlmap (segundos)
+      # sqlmap_args: ["--technique=BEUSTQ"]  # Args extras opcionais repassados ao sqlmap
+    # Plugins "barulhentos" (bruteforce/fuzzing): você pode habilitar Tor só neles via `use_tor: true`
+    DirectoryScannerPlugin:
+      use_tor: false
+      engine: auto                 # "auto" (ffuf se disponível, senão native), "ffuf" ou "native"
+      use_ffuf: true               # Habilitar binário ffuf (Go) de alta velocidade quando presente
+      max_threads: 40              # Concorrência / threads
+      wordlist: wordlists/medium.txt
+      recursive: false
+      max_depth: 2
+    NmapScannerPlugin:
+      max_ports: 1000
+      scan_type: syn
+      script_scan: true
+      timing: T5                   # T5 = insane (mais rápido/agressivo)
+    NucleiScannerPlugin:
+      use_tor: false               # Pode ajudar se o alvo bloquear/rate-limit; deixe false por padrão
+      max_templates: 1000
+      severity_filter:
+      - info
+      - low
+      - medium
+      - high
+      - critical
+      timeout: 3600
+    PortScannerPlugin:
+      common_ports_only: false
+      max_threads: 500             # Muitas threads para scan rápido
+      timeout: 2                   # Timeout agressivo
+      scan_type: extended
+      max_ports: 65535
+    ReconnaissancePlugin:
+      use_tor: false               # Útil quando brute_force_subdomains / OSINT começam a bloquear o IP
+      dns_servers:
+      - 8.8.8.8
+      - 8.8.4.4
+      - 1.1.1.1
+      subdomain_wordlist: wordlists/subdomains.txt
+      max_subdomains: 500          # Mais subdomínios
+      max_threads: 100             # Mais threads
+      timeout: 10                  # Timeout menor
+      use_apis: true
+      api_delay: 0.5               # Menos delay entre APIs
+      brute_force_subdomains: true
+      check_email_patterns: true
+      geoip_enabled: true
+      whois_enabled: true
+      asn_lookup: true
+      crt_sh_api: true
+      securitytrails_api: false      # Requer API Key
+      virustotal_api: false          # Requer API Key
+      social_media_scan: true        # Verifica LinkedIn, Twitter, GitHub, Facebook
+      check_data_breaches: true      # Consulta vazamentos (HaveIBeenPwned)
+      threat_intelligence: true      # Fontes de threat intel
+      advanced_email_harvesting: true # Coleta de emails via Google Dorking e padrões
+    SubfinderPlugin:
+      use_tor: false               # Subfinder pode consultar fontes externas; habilite só se necessário
+      timeout: 120
+      resolve_ips: true
+      silent: true
+    WhatWebScannerPlugin:
+      use_tor: false               # WhatWeb pode respeitar proxy via env dependendo da instalação
+      aggression: 1                # 1 = mais leve e previsível
+      timeout: 30
+    KatanaCrawlerPlugin:
+      use_tor: false
+      depth: 2
+      timeout: 180
+      max_urls: 2000
+      follow_redirects: true
+    WebFlowMapperPlugin:
+      headless: true
+      timeout_seconds: 12
+      max_depth: 3
+      max_pages: 30
+      max_actions_per_page: 10
+      wait_after_action_ms: 1200
+      submit_forms: true
+      same_origin_only: true
+      click_safe_elements: true
+      follow_redirects: true
+    GauCollectorPlugin:
+      use_tor: false
+      timeout: 120
+      max_urls: 2000
+      include_subdomains: true
+    NetworkMapperPlugin:
+      max_hops: 30
+      timeout: 5
+      parallel_threads: 10
+      enable_traceroute: true
+      enable_host_discovery: true
+      enable_topology_mapping: true
+    SSLAnalyzerPlugin:
+      check_vulnerabilities: true
+      verify_chain: true
+      check_revocation: true
+      analyze_ciphers: true
+      check_hsts: true
+    FirewallDetectorPlugin:
+      stealth_mode: false          # Desativar stealth = mais agressivo
+      timing_template: T5          # Timing insano
+      max_retries: 5               # Mais tentativas
+      detect_waf: true
+      suggest_bypasses: true
+    TrafficAnalyzerPlugin:
+      capture_duration: 60
+      analysis_window: 300
+      anomaly_threshold: 2.5
+      protocol_analysis: true
+      bandwidth_measurement: true
+    SSHPolicyCheck:
+      nmap_timeout: 120
+      timing: T5                   # Timing agressivo
+    PortExposureAudit:
+      allow_ports: []
+      allow_services: []
+  default_timeout: 3600
+  directory: plugins
+  enabled:
+    DNSResolverPlugin: true
+    DirectoryScannerPlugin: false
+    NmapScannerPlugin: true
+    NucleiScannerPlugin: true
+    PortScannerPlugin: true
+    ReconnaissancePlugin: true
+    SubfinderPlugin: true
+    TechnologyDetectorPlugin: true
+    WhatWebScannerPlugin: true
+    WebFlowMapperPlugin: true
+    NetworkMapperPlugin: true
+    SSLAnalyzerPlugin: true
+    FirewallDetectorPlugin: true
+    TrafficAnalyzerPlugin: true
+    SSHPolicyCheck: true
+    PortExposureAudit: true
+  max_parallel: 3
+
+browser_attack:
+  enabled: true
+  headless: true
+  record_video: false
+  screenshot_on_finish: true
+  timeout_seconds: 8
+  wait_after_inject_ms: 1200
+  evidence_dir: data/evidencias/browser
+  credentials:
+    login_url: null
+    username: null
+    password: null
+    username_selector: null
+    password_selector: null
+    submit_selector: null
